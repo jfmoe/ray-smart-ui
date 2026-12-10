@@ -143,3 +143,18 @@ test('native layout props reach miniapp components under private names', () => {
   assert.deepEqual(forward({ position: 'bottom', show: true }), { lynxPosition: 'bottom', show: true });
   assert.deepEqual(forward({ direction: 'horizontal' }), { lynxDirection: 'horizontal' });
 });
+
+test('WebView Slider bundles its inner control without the native gesture', async () => {
+  const { withSmartUI } = require('../config.cjs');
+  const config = withSmartUI({}, { renderer: 'webview' });
+  const result = await esbuild.build({
+    ...config.esbuildConfig({}), alias: config.resolveAlias,
+    stdin: { contents: "export { Slider } from '@ray-js/smart-ui/es/slider'", resolveDir: root },
+    bundle: true, write: false, metafile: true, format: 'esm',
+    external: ['react', 'react/*', 'lodash-es', '@ray-js/ray', '*/inner/index', '*/gesture/index',
+      path.dirname(require.resolve('@tuya/miniapp-smart-ui/package.json')) + '/*'],
+  });
+  const inputs = Object.keys(result.metafile.inputs);
+  assert.ok(inputs.some(file => file.endsWith('components-ty-slider/lib/webview.js')));
+  assert.ok(!inputs.some(file => file.includes('components-ty-slider/lib/lynx')));
+});

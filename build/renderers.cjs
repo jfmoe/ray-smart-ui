@@ -40,6 +40,9 @@ for (const format of ['es', 'lib']) {
       let bytes = fs.readFileSync(file);
       if (/\.(?:js|ts)$/.test(file)) {
         bytes = bytes.toString().replace(/(['"])([^'"\r\n]+)\1/g, (match, quote, request) => {
+          if (branch === 'webview' && request === '@ray-js/components-ty-slider') {
+            return quote + request + '/lib/webview' + quote;
+          }
           if (branch === 'lynx' && nativeLayoutProps.has(rel.split(path.sep)[0]) && request === '../common/withReactProps') {
             return quote + '../common/nativeReactProps' + quote;
           }
