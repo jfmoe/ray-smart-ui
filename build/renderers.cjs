@@ -25,6 +25,14 @@ for (const format of ['es', 'lib']) {
   const original = path.join(root, format);
   for (const branch of ['webview', 'lynx']) {
     const output = path.join(root, branch, format);
+    const nativeLayoutProps = new Set(['popup', 'calendar', 'toast', 'grid', 'checkbox-group', 'radio-group', 'dropdown-menu']);
+    if (branch === 'lynx') {
+      const source = fs.readFileSync(path.join(__dirname, 'native-react-props.ts'), 'utf8');
+      const moduleKind = format === 'lib' ? ts.ModuleKind.CommonJS : ts.ModuleKind.ESNext;
+      write(path.join(output, 'common/nativeReactProps.js'), ts.transpileModule(source, {
+        compilerOptions: { module: moduleKind, target: ts.ScriptTarget.ES2018 },
+      }).outputText);
+    }
     for (const file of walk(original)) {
       const rel = path.relative(original, file);
       if (rel.startsWith('renderer' + path.sep)) continue;
@@ -32,6 +40,9 @@ for (const format of ['es', 'lib']) {
       let bytes = fs.readFileSync(file);
       if (/\.(?:js|ts)$/.test(file)) {
         bytes = bytes.toString().replace(/(['"])([^'"\r\n]+)\1/g, (match, quote, request) => {
+          if (branch === 'lynx' && nativeLayoutProps.has(rel.split(path.sep)[0]) && request === '../common/withReactProps') {
+            return quote + '../common/nativeReactProps' + quote;
+          }
           if (branch === 'lynx' && /^@tuya\/miniapp-smart-ui\/(dist|lib)\//.test(request)) {
             return quote + request.replace('@tuya/miniapp-smart-ui/', '@tuya/miniapp-smart-ui/lynx/') + quote;
           }

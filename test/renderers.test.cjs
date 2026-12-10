@@ -133,3 +133,13 @@ test('public entry inventory and auto-import aliases are complete in ESM and Com
   assert.match(fs.readFileSync(path.join(root, 'lynx/es/switch/Switch.js'), 'utf8'), /miniapp-smart-ui\/lynx\/dist\/switch\/index/);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'webview/es/switch/Switch.js'), 'utf8'), /miniapp-smart-ui\/lynx\//);
 });
+
+test('native layout props reach miniapp components under private names', () => {
+  const source = fs.readFileSync(path.join(root, 'build/native-react-props.ts'), 'utf8');
+  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const mod = { exports: {} };
+  new Function('require', 'exports', js)(() => ({ withReactProps: component => component }), mod.exports);
+  const forward = mod.exports.withReactProps(props => props);
+  assert.deepEqual(forward({ position: 'bottom', show: true }), { lynxPosition: 'bottom', show: true });
+  assert.deepEqual(forward({ direction: 'horizontal' }), { lynxDirection: 'horizontal' });
+});
