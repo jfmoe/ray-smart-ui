@@ -2,6 +2,21 @@
 
 本版本由 `@ray-js/smart-ui` 统一提供 React 接口、WebView/Lynx 分流、页面宿主和构建配置。底层 `@tuya/miniapp-smart-ui` 与 Slider 由包装层精确依赖，业务只安装包装层。
 
+
+## 同行排列按钮和标签
+
+Lynx 没有 WebView 的 inline 流式布局。Button、Tag 等组件可以按内容收窄，同组组件需要并排时，请在业务页面用一层容器包住它们，并为容器设置以下样式：
+
+```css
+.actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+```
+
+其中 `flex-wrap: wrap` 用于空间不足时换行。只需单行时可以省略。
+
 ## 安装
 
 ```bash
